@@ -1,12 +1,15 @@
+/** @OnlyCurrentDoc */
+// Limits the script to the spreadsheet it is bound to, not all of Drive.
+
 /**
- * Midland BJJ — website signup receiver (Google Apps Script web app).
+ * Midland BJJ - website signup receiver (Google Apps Script web app).
  *
  * The website's server (/api/register, /api/contact) POSTs each signup here.
  * Every accepted POST:
  *   1. appends one row to the "Signups" sheet (new fields become new columns),
  *   2. emails a notice to NOTIFY_EMAIL (Reply-To = the visitor).
  *
- * Script properties (Project Settings → Script Properties):
+ * Script properties (Project Settings > Script Properties):
  *   SHARED_SECRET  same value as the site's SIGNUPS_WEBHOOK_SECRET env var
  *   NOTIFY_EMAIL   where notices go (comma-separated for several)
  *
@@ -136,7 +139,7 @@ function sendNotice_(to, receivedAt, form, clean) {
       '',
       'Received: ' + Utilities.formatDate(receivedAt, tz, 'yyyy-MM-dd HH:mm'),
       '',
-      Object.keys(clean).map((k) => k + ': ' + (clean[k] || '—')).join('\n'),
+      Object.keys(clean).map((k) => k + ': ' + (clean[k] || '-')).join('\n'),
       '',
       'All signups: ' + spreadsheetUrl_(),
     ].join('\n'),
