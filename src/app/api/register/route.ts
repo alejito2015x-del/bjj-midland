@@ -5,12 +5,20 @@ import {
   isAllowedOrigin,
   isNonEmptyString,
   isValidEmail,
+  logRejection,
   readJsonObject,
   sourcePage,
 } from "@/lib/form-guard";
 import { deliverSignup } from "@/lib/signups";
 
 export const dynamic = "force-dynamic";
+// Apps Script can take several seconds on a cold start; leave room for it.
+export const maxDuration = 30;
+
+function reject(status: number, error: string) {
+  logRejection("/api/register", `${status} ${error}`);
+  return NextResponse.json({ error }, { status });
+}
 
 const TIME_LABELS: Record<string, { label: string; range: string }> = {
   morning:   { label: "Morning",   range: "6:00 AM – 12:00 PM" },
@@ -31,29 +39,29 @@ const allow = createRateLimiter(5, 10 * 60 * 1000);
 
 export async function POST(req: Request) {
   if (!isAllowedOrigin(req)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return reject(403, "Forbidden");
   }
   if (!allow(clientIp(req))) {
-    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    return reject(429, "Too many requests");
   }
 
   const b = await readJsonObject(req, 4000);
-  if (!b) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  if (!b) return reject(400, "Invalid body");
 
   const { name, email, phone, program, preferredDay, preferredTime, notes } = b;
 
-  if (!isNonEmptyString(name, 80))         return NextResponse.json({ error: "Invalid name" }, { status: 400 });
-  if (!isValidEmail(email))                return NextResponse.json({ error: "Invalid email" }, { status: 400 });
-  if (!isNonEmptyString(phone, 30))        return NextResponse.json({ error: "Invalid phone" }, { status: 400 });
+  if (!isNonEmptyString(name, 80))         return reject(400, "Invalid name");
+  if (!isValidEmail(email))                return reject(400, "Invalid email");
+  if (!isNonEmptyString(phone, 30))        return reject(400, "Invalid phone");
   if (typeof program !== "string" || !(program in PROGRAM_LABELS)) {
-    return NextResponse.json({ error: "Invalid program" }, { status: 400 });
+    return reject(400, "Invalid program");
   }
-  if (!isNonEmptyString(preferredDay, 20)) return NextResponse.json({ error: "Invalid preferredDay" }, { status: 400 });
+  if (!isNonEmptyString(preferredDay, 20)) return reject(400, "Invalid preferredDay");
   if (typeof preferredTime !== "string" || !(preferredTime in TIME_LABELS)) {
-    return NextResponse.json({ error: "Invalid preferredTime" }, { status: 400 });
+    return reject(400, "Invalid preferredTime");
   }
   if (notes !== undefined && notes !== null && (typeof notes !== "string" || notes.length > 500)) {
-    return NextResponse.json({ error: "Invalid notes" }, { status: 400 });
+    return reject(400, "Invalid notes");
   }
 
   const time = TIME_LABELS[preferredTime];
@@ -72,7 +80,7 @@ export async function POST(req: Request) {
   );
 
   if (!delivered) {
-    return NextResponse.json({ error: "Could not save your request" }, { status: 502 });
+    return reject(502, "Could not save your request");
   }
   return NextResponse.json({ ok: true });
 }

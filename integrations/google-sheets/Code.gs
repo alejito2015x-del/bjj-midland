@@ -31,8 +31,8 @@ function doPost(e) {
   }
 
   const props = PropertiesService.getScriptProperties();
-  const secret = props.getProperty('SHARED_SECRET');
-  if (!secret || String(fields._token || '') !== secret) {
+  const secret = String(props.getProperty('SHARED_SECRET') || '').trim();
+  if (!secret || String(fields._token || '').trim() !== secret) {
     return json_({ ok: false, error: 'Unauthorized' });
   }
 

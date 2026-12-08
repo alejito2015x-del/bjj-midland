@@ -6,12 +6,20 @@ import {
   isNonEmptyString,
   isOptionalString,
   isValidEmail,
+  logRejection,
   readJsonObject,
   sourcePage,
 } from "@/lib/form-guard";
 import { deliverSignup } from "@/lib/signups";
 
 export const dynamic = "force-dynamic";
+// Apps Script can take several seconds on a cold start; leave room for it.
+export const maxDuration = 30;
+
+function reject(status: number, error: string) {
+  logRejection("/api/contact", `${status} ${error}`);
+  return NextResponse.json({ error }, { status });
+}
 
 const INTEREST_LABELS: Record<string, string> = {
   trial:   "Free trial class",
@@ -26,25 +34,25 @@ const allow = createRateLimiter(5, 10 * 60 * 1000);
 
 export async function POST(req: Request) {
   if (!isAllowedOrigin(req)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return reject(403, "Forbidden");
   }
   if (!allow(clientIp(req))) {
-    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    return reject(429, "Too many requests");
   }
 
   const b = await readJsonObject(req, 6000);
-  if (!b) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  if (!b) return reject(400, "Invalid body");
 
   const { name, email, phone, interest, message } = b;
 
-  if (!isNonEmptyString(name, 80))      return NextResponse.json({ error: "Invalid name" }, { status: 400 });
-  if (!isValidEmail(email))             return NextResponse.json({ error: "Invalid email" }, { status: 400 });
-  if (!isOptionalString(phone, 30))     return NextResponse.json({ error: "Invalid phone" }, { status: 400 });
+  if (!isNonEmptyString(name, 80))      return reject(400, "Invalid name");
+  if (!isValidEmail(email))             return reject(400, "Invalid email");
+  if (!isOptionalString(phone, 30))     return reject(400, "Invalid phone");
   if (interest !== undefined && interest !== null && interest !== "" &&
       (typeof interest !== "string" || !(interest in INTEREST_LABELS))) {
-    return NextResponse.json({ error: "Invalid interest" }, { status: 400 });
+    return reject(400, "Invalid interest");
   }
-  if (!isNonEmptyString(message, 2000)) return NextResponse.json({ error: "Invalid message" }, { status: 400 });
+  if (!isNonEmptyString(message, 2000)) return reject(400, "Invalid message");
 
   const delivered = await deliverSignup(
     "Contact",
@@ -59,7 +67,7 @@ export async function POST(req: Request) {
   );
 
   if (!delivered) {
-    return NextResponse.json({ error: "Could not send your message" }, { status: 502 });
+    return reject(502, "Could not send your message");
   }
   return NextResponse.json({ ok: true });
 }

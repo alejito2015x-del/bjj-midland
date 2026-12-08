@@ -77,6 +77,14 @@ export function isValidEmail(v: unknown): v is string {
   return typeof v === "string" && v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
 
+/**
+ * Logs why a public form request was turned away, so a rejected visitor
+ * leaves a trace in the Vercel logs. Never logs submitted values.
+ */
+export function logRejection(route: string, reason: string): void {
+  console.warn(`[signups] ${route} rejected: ${reason}`);
+}
+
 export function sourcePage(req: Request): string {
   return (req.headers.get("referer") ?? "").slice(0, 300);
 }

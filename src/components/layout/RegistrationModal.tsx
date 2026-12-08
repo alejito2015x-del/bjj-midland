@@ -401,7 +401,7 @@ export default function RegistrationModal() {
                           <p style={{ color: "#f87171", fontSize: "0.72rem", textAlign: "center" }}>{submitError}</p>
                         )}
                         <p style={{ color: "rgba(255,255,255,0.18)", fontSize: "0.7rem", textAlign: "center" }}>
-                          You'll get a confirmation email instantly.
+                          We&apos;ll reach out within 24 hours to confirm your class.
                         </p>
                       </div>
 

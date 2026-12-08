@@ -9,7 +9,7 @@ export type SignupForm = "Free trial" | "Contact";
 export type SignupFields = Record<string, string>;
 
 const GYM_EMAIL = "Midlandbjj@yahoo.com";
-const SHEET_TIMEOUT_MS = 10_000;
+const SHEET_TIMEOUT_MS = 20_000;
 
 const HTML_ESCAPE_MAP: Record<string, string> = {
   "&": "&amp;",
@@ -26,8 +26,9 @@ async function saveToSheet(
   fields: SignupFields,
   source: string,
 ): Promise<boolean> {
-  const url = process.env.SIGNUPS_WEBHOOK_URL;
-  const secret = process.env.SIGNUPS_WEBHOOK_SECRET;
+  // Trim: values pasted into the Vercel dashboard often carry a trailing newline.
+  const url = process.env.SIGNUPS_WEBHOOK_URL?.trim();
+  const secret = process.env.SIGNUPS_WEBHOOK_SECRET?.trim();
   if (!url || !secret) {
     console.error("[signups] SIGNUPS_WEBHOOK_URL or SIGNUPS_WEBHOOK_SECRET missing");
     return false;
