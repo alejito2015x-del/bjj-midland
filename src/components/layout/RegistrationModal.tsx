@@ -23,6 +23,7 @@ const RESPONSIVE_STYLES = `
     .reg-modal-wrap { max-height: 94svh; border-radius: 20px 20px 0 0 !important; width: 100% !important; }
     .reg-modal-body { flex-direction: column; }
     .reg-left { width: 100%; flex-shrink: 0; padding: 20px 20px 16px !important; }
+    .reg-left-inner { align-items: center; text-align: center; }
     .reg-left-title { font-size: 1.55rem !important; }
     .reg-left-perks { display: none !important; }
     .reg-left-footer { display: none !important; }
@@ -95,7 +96,10 @@ export default function RegistrationModal() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (isOpen && initialProgram) setForm(p => ({ ...p, program: initialProgram }));
+    // CTAs pass ids like "trial" or pricing plan ids; only prefill real program options.
+    if (isOpen && PROGRAMS.some(p => p.value === initialProgram)) {
+      setForm(p => ({ ...p, program: initialProgram }));
+    }
   }, [isOpen, initialProgram]);
 
   useEffect(() => {
@@ -222,7 +226,7 @@ export default function RegistrationModal() {
                     pointerEvents: "none",
                   }} />
 
-                  <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 20, height: "100%" }}>
+                  <div className="reg-left-inner" style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 20, height: "100%" }}>
                     {/* Badge */}
                     <div style={{
                       display: "inline-flex", alignItems: "center", gap: 7,
@@ -401,7 +405,7 @@ export default function RegistrationModal() {
                           <p style={{ color: "#f87171", fontSize: "0.72rem", textAlign: "center" }}>{submitError}</p>
                         )}
                         <p style={{ color: "rgba(255,255,255,0.18)", fontSize: "0.7rem", textAlign: "center" }}>
-                          You'll get a confirmation email instantly.
+                          We&apos;ll reach out within 24 hours to confirm your class.
                         </p>
                       </div>
 

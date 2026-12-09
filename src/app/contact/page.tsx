@@ -27,11 +27,26 @@ export default function ContactPage() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) throw new Error("server");
+      setSubmitted(true);
+    } catch {
+      setSubmitError(`Something went wrong. Please try again or call us at ${SITE_CONFIG.phone}.`);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleChange = (
@@ -302,11 +317,17 @@ export default function ContactPage() {
                         {/* Submit */}
                         <button
                           type="submit"
-                          className="w-full h-[52px] btn-predator btn-gold text-sm mt-2"
+                          disabled={submitting}
+                          className="w-full h-[52px] btn-predator btn-gold text-sm mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                           <Send className="w-4 h-4" />
-                          <span>Send Message</span>
+                          <span>{submitting ? "Sending…" : "Send Message"}</span>
                         </button>
+                        {submitError && (
+                          <p role="alert" className="text-red-400 text-sm text-center">
+                            {submitError}
+                          </p>
+                        )}
                       </form>
                     </>
                   ) : (
