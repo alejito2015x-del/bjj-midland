@@ -95,7 +95,10 @@ export default function RegistrationModal() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (isOpen && initialProgram) setForm(p => ({ ...p, program: initialProgram }));
+    // CTAs pass ids like "trial" or pricing plan ids; only prefill real program options.
+    if (isOpen && PROGRAMS.some(p => p.value === initialProgram)) {
+      setForm(p => ({ ...p, program: initialProgram }));
+    }
   }, [isOpen, initialProgram]);
 
   useEffect(() => {
