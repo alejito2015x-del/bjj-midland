@@ -23,6 +23,7 @@ const RESPONSIVE_STYLES = `
     .reg-modal-wrap { max-height: 94svh; border-radius: 20px 20px 0 0 !important; width: 100% !important; }
     .reg-modal-body { flex-direction: column; }
     .reg-left { width: 100%; flex-shrink: 0; padding: 20px 20px 16px !important; }
+    .reg-left-inner { align-items: center; text-align: center; }
     .reg-left-title { font-size: 1.55rem !important; }
     .reg-left-perks { display: none !important; }
     .reg-left-footer { display: none !important; }
@@ -225,7 +226,7 @@ export default function RegistrationModal() {
                     pointerEvents: "none",
                   }} />
 
-                  <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 20, height: "100%" }}>
+                  <div className="reg-left-inner" style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 20, height: "100%" }}>
                     {/* Badge */}
                     <div style={{
                       display: "inline-flex", alignItems: "center", gap: 7,
